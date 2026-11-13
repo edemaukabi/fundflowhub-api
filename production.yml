@@ -19,7 +19,7 @@ services:
         <<: *base
         restart: unless-stopped
         ports:
-            - "8001:8000"
+            - "127.0.0.1:8001:8000"
         command: /start.sh
     
     postgres:
@@ -28,7 +28,7 @@ services:
             context: .
             dockerfile: ./docker/production/postgres/Dockerfile
         ports:
-            - "5432:5432"
+            - "127.0.0.1:5432:5432"
         volumes:
             - fundflowhub_prod_db:/var/lib/postgresql/data
             - ./backups:/backups
@@ -48,8 +48,8 @@ services:
         image: rabbitmq:3-management
         restart: unless-stopped
         ports:
-            - "5672:5672"
-            - "15672:15672"
+            - "127.0.0.1:5672:5672"
+            - "127.0.0.1:15672:15672"
         volumes:
             - rabbitmq_data:/var/lib/rabbitmq
             - rabbitmq_log:/var/log/rabbitmq
@@ -65,7 +65,7 @@ services:
         <<: *base
         restart: unless-stopped
         ports:
-            - "5555:5555"
+            - "127.0.0.1:5555:5555"
         volumes:
             - ./staticfiles:/app/staticfiles
             - app_logs:/app/logs
