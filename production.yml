@@ -19,7 +19,7 @@ services:
         <<: *base
         restart: unless-stopped
         ports:
-            - "8001:8000"
+            - "127.0.0.1:8001:8000"
         command: /start.sh
     
     postgres:
@@ -28,7 +28,7 @@ services:
             context: .
             dockerfile: ./docker/production/postgres/Dockerfile
         ports:
-            - "5432:5432"
+            - "127.0.0.1:5432:5432"
         volumes:
             - fundflowhub_prod_db:/var/lib/postgresql/data
             - ./backups:/backups
@@ -48,24 +48,28 @@ services:
         image: rabbitmq:3-management
         restart: unless-stopped
         ports:
-            - "5672:5672"
-            - "15672:15672"
+            - "127.0.0.1:5672:5672"
+            - "127.0.0.1:15672:15672"
         volumes:
             - rabbitmq_data:/var/lib/rabbitmq
             - rabbitmq_log:/var/log/rabbitmq
         networks:
             - fundflowhub_prod_nw
     
+    # One worker process: the default (one per CPU core) kept four idle children in the shared server's swap.
     celeryworker:
         <<: *base
         restart: unless-stopped
-        command: /start-celeryworker.sh
+        command: celery -A config.celery_app worker -l INFO --concurrency=1
 
+    # Celery's monitoring dashboard: off by default to save memory on the shared server.
+    # Start it when needed: docker compose -f production.yml --profile monitoring up -d flower
     flower:
         <<: *base
+        profiles: ["monitoring"]
         restart: unless-stopped
         ports:
-            - "5555:5555"
+            - "127.0.0.1:5555:5555"
         volumes:
             - ./staticfiles:/app/staticfiles
             - app_logs:/app/logs
