@@ -56,13 +56,17 @@ services:
         networks:
             - fundflowhub_prod_nw
     
+    # One worker process: the default (one per CPU core) kept four idle children in the shared server's swap.
     celeryworker:
         <<: *base
         restart: unless-stopped
-        command: /start-celeryworker.sh
+        command: celery -A config.celery_app worker -l INFO --concurrency=1
 
+    # Celery's monitoring dashboard: off by default to save memory on the shared server.
+    # Start it when needed: docker compose -f production.yml --profile monitoring up -d flower
     flower:
         <<: *base
+        profiles: ["monitoring"]
         restart: unless-stopped
         ports:
             - "127.0.0.1:5555:5555"
